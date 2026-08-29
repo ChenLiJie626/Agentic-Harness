@@ -1,0 +1,316 @@
+<title>Qodo 变更理解</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+  :root {
+    --paper: #f3f7f8;
+    --paper-raised: #fbfcfc;
+    --ink: #11242c;
+    --muted: #587079;
+    --faint: #d8e4e7;
+    --line: #c5d6da;
+    --navy: #123e52;
+    --teal: #067277;
+    --teal-soft: #d9efed;
+    --amber: #9b5c12;
+    --amber-soft: #f9ecd6;
+    --slate-soft: #e7eef0;
+    --code: #122f3b;
+    --code-ink: #d9f4f3;
+    --shadow: 0 18px 45px rgba(23, 54, 64, .09);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f1c22;
+      --paper-raised: #15262e;
+      --ink: #e5eff1;
+      --muted: #a6bec4;
+      --faint: #213b45;
+      --line: #31505a;
+      --navy: #8ec1d2;
+      --teal: #71d3ce;
+      --teal-soft: #173d40;
+      --amber: #f1bb70;
+      --amber-soft: #493515;
+      --slate-soft: #20323a;
+      --code: #0a1419;
+      --code-ink: #d9f4f3;
+      --shadow: 0 18px 45px rgba(0, 0, 0, .22);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0f1c22;
+    --paper-raised: #15262e;
+    --ink: #e5eff1;
+    --muted: #a6bec4;
+    --faint: #213b45;
+    --line: #31505a;
+    --navy: #8ec1d2;
+    --teal: #71d3ce;
+    --teal-soft: #173d40;
+    --amber: #f1bb70;
+    --amber-soft: #493515;
+    --slate-soft: #20323a;
+    --code: #0a1419;
+    --code-ink: #d9f4f3;
+    --shadow: 0 18px 45px rgba(0, 0, 0, .22);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.8; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, var(--teal) 65%, transparent); text-underline-offset: .18em; }
+  a:hover { color: var(--teal); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 28px 80px; }
+  .masthead { border-bottom: 1px solid var(--line); padding: 18px 0 16px; display: flex; justify-content: space-between; gap: 18px; align-items: center; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .04em; }
+  .masthead strong { color: var(--teal); font-weight: 500; }
+  .hero { padding: 68px 0 48px; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: end; }
+  .eyebrow { font-family: "IBM Plex Mono", monospace; color: var(--teal); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+  h1, h2, h3 { font-family: "Noto Serif SC", Georgia, serif; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 6vw, 74px); letter-spacing: -.055em; margin: 12px 0 18px; max-width: 800px; }
+  .dek { max-width: 700px; margin: 0; color: var(--muted); font-size: 17px; }
+  .scope { border-left: 3px solid var(--teal); padding: 4px 0 4px 18px; font-size: 13px; color: var(--muted); }
+  .scope b { color: var(--ink); display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .07em; margin-bottom: 4px; }
+  .thesis { background: var(--navy); color: #effafb; padding: 32px 38px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .thesis::after { content: "DIFF ≠ SYSTEM"; position: absolute; right: -12px; bottom: -14px; color: rgba(255,255,255,.09); font: 500 32px "IBM Plex Mono", monospace; letter-spacing: -.04em; }
+  .thesis p { position: relative; margin: 0; font-family: "Noto Serif SC", Georgia, serif; font-size: clamp(20px, 2.4vw, 29px); line-height: 1.55; max-width: 980px; }
+  .thesis strong { color: #95e0da; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 54px; margin-top: 54px; }
+  .toc { position: sticky; top: 20px; align-self: start; border-top: 2px solid var(--teal); padding-top: 12px; }
+  .toc h2 { margin: 0 0 8px; font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .08em; color: var(--muted); }
+  .toc a { display: block; padding: 5px 0; text-decoration: none; color: var(--muted); font-size: 13px; }
+  .toc a:hover { color: var(--teal); }
+  .report { min-width: 0; }
+  .report section { padding: 0 0 54px; border-bottom: 1px solid var(--line); margin-bottom: 54px; }
+  .report section:last-child { border: 0; }
+  h2 { font-size: clamp(27px, 3vw, 39px); letter-spacing: -.04em; margin: 0 0 18px; }
+  h3 { font-size: 21px; letter-spacing: -.025em; margin: 35px 0 10px; }
+  p, li { font-size: 15px; }
+  p { max-width: 760px; margin: 0 0 16px; }
+  ul, ol { max-width: 760px; padding-left: 1.25em; margin: 10px 0 18px; }
+  li + li { margin-top: 7px; }
+  .label { display: inline-flex; align-items: center; border: 1px solid currentColor; border-radius: 999px; font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .07em; padding: 2px 7px; vertical-align: 2px; white-space: nowrap; }
+  .label.confirmed { color: var(--teal); background: var(--teal-soft); }
+  .label.inferred { color: var(--amber); background: var(--amber-soft); }
+  .label.limit { color: var(--muted); background: var(--slate-soft); }
+  .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-top: 26px; }
+  .summary-card { padding: 20px; background: var(--paper-raised); border: 1px solid var(--line); }
+  .summary-card h3 { margin: 0 0 8px; font-size: 19px; }
+  .summary-card p { margin: 0; color: var(--muted); font-size: 13px; }
+  .pipeline { background: var(--code); color: var(--code-ink); padding: 25px; margin: 24px 0; overflow-x: auto; }
+  .pipeline pre { margin: 0; font: 14px/1.8 "IBM Plex Mono", monospace; min-width: 620px; }
+  .pipeline .hint { color: #91bfc4; }
+  .pipeline .step { color: #98e1d9; }
+  .pipeline .warn { color: #f1c37d; }
+  .evidence { margin: 24px 0; border-top: 1px solid var(--line); }
+  .evidence-row { display: grid; grid-template-columns: 148px 1fr; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+  .evidence-row dt { font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .evidence-row dd { margin: 0; font-size: 14px; }
+  .callout { border: 1px solid var(--line); border-left: 4px solid var(--amber); background: var(--paper-raised); padding: 19px 21px; margin: 24px 0; }
+  .callout strong { color: var(--amber); }
+  .quote { border-left: 3px solid var(--teal); padding: 8px 0 8px 20px; margin: 25px 0; max-width: 730px; color: var(--navy); font: 600 20px/1.6 "Noto Serif SC", Georgia, serif; }
+  .matrix-wrap { overflow-x: auto; margin: 24px 0; }
+  table { width: 100%; min-width: 650px; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--line); }
+  td { padding: 13px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  td:first-child { font-weight: 600; }
+  .product-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); margin: 26px 0; }
+  .product-split > div { padding: 24px; }
+  .product-split > div + div { border-left: 1px solid var(--line); background: var(--paper-raised); }
+  .product-split h3 { margin: 0 0 9px; }
+  .product-split p { font-size: 13px; margin: 0; }
+  .sources { counter-reset: source; list-style: none; padding-left: 0; }
+  .sources li { counter-increment: source; display: grid; grid-template-columns: 32px 1fr; gap: 10px; margin: 9px 0; font-size: 14px; }
+  .sources li::before { content: "[" counter(source, decimal-leading-zero) "]"; font: 11px/1.9 "IBM Plex Mono", monospace; color: var(--teal); }
+  .footer { color: var(--muted); font: 11px "IBM Plex Mono", monospace; border-top: 1px solid var(--line); padding-top: 20px; letter-spacing: .025em; }
+  @media (max-width: 780px) {
+    .shell { padding-left: 18px; padding-right: 18px; }
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 45px; }
+    .layout { grid-template-columns: 1fr; gap: 30px; }
+    .toc { position: static; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 16px; }
+    .toc h2 { grid-column: 1 / -1; }
+    .summary-grid, .product-split { grid-template-columns: 1fr; }
+    .product-split > div + div { border-left: 0; border-top: 1px solid var(--line); }
+    .thesis { padding: 25px; }
+    .evidence-row { grid-template-columns: 1fr; gap: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="shell">
+  <header class="masthead">
+    <span><strong>TECHNICAL DOSSIER</strong> / QODO</span>
+    <span>公开资料研究 · 2026-08-29</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Repository-aware code review</div>
+        <h1 id="page-title">Qodo 如何理解一次代码变更</h1>
+        <p class="dek">从论文、开源 PR-Agent 与官方公开材料出发，拆解它如何跨越 Git diff 的文件边界，并判断改动对未修改代码、消费者与契约的潜在影响。</p>
+      </div>
+      <aside class="scope">
+        <b>阅读边界</b>
+        本文不将开源 PR-Agent 与商业 Qodo Merge 混为一谈；每一项结论均标注为公开确认、合理推断或尚未披露。
+      </aside>
+    </section>
+
+    <section class="thesis" aria-label="核心结论">
+      <p>Qodo 的核心不是把 diff 直接丢给模型，而是把它视为<strong>一次受约束的代码调查</strong>：先检索和验证与变更有关的证据，再让多个专职 Agent 推理，最后由 Judge 过滤成少量可行动的评论。</p>
+    </section>
+
+    <div class="layout">
+      <nav class="toc" aria-label="目录">
+        <h2>CONTENTS</h2>
+        <a href="#answer">结论先行</a>
+        <a href="#layers">技术分层</a>
+        <a href="#diff">跨文件 diff</a>
+        <a href="#impact">影响未修改代码</a>
+        <a href="#boundary">能力边界</a>
+        <a href="#papers">论文与评测</a>
+        <a href="#sources">来源与方法</a>
+      </nav>
+
+      <article class="report">
+        <section id="answer">
+          <div class="eyebrow">Executive answer</div>
+          <h2>结论：diff 是入口，不是全部上下文</h2>
+          <p>Qodo 的公开技术路径可归纳为五层：<strong>多文件 diff 编排、代码库 RAG、受限 Agent 浏览、多 Agent 审查、历史与跨仓库关系证据</strong>。其中，开源 PR-Agent 能直接验证前两类中的部分基础能力；商业 Context Engine 则公开宣称加入了仓库级检索、跨仓库关系和 Judge 审查。</p>
+          <div class="summary-grid">
+            <div class="summary-card"><h3>已确认</h3><p>语言特定静态分析分块、代码 embedding、语义检索、重排、全仓库上下文、专项 Agent 与 Judge。</p></div>
+            <div class="summary-card"><h3>不可过度声称</h3><p>未公开全量调用图、数据流、程序切片、向量库、重排模型或完备的影响传播算法。</p></div>
+          </div>
+          <div class="callout"><strong>最准确的定位：</strong>Qodo 是一个 <em>repository-aware</em> 的 LLM/Agent 代码审查系统；它提供高覆盖的语义关联和证据驱动判断，并非公开可验证的完备静态变更影响分析器。</div>
+        </section>
+
+        <section id="layers">
+          <div class="eyebrow">01 / Architecture</div>
+          <h2>四层可观察的技术结构</h2>
+          <div class="product-split">
+            <div>
+              <h3>开源 PR-Agent <span class="label confirmed">代码可见</span></h3>
+              <p>以 unified diff、token-aware 压缩、同文件动态上下文和可配置规则文件为中心。它可将多个 patch 放入一次模型调用，但没有公开可验证的全库符号/调用图分析。</p>
+            </div>
+            <div>
+              <h3>商业 Context Engine <span class="label confirmed">官方披露</span></h3>
+              <p>以 Indexing → Retrieval → Reasoning → Generation 为链路，将相关代码、文档、历史 PR、规则及关联仓库整理成有限上下文包。</p>
+            </div>
+          </div>
+
+          <h3>1. 代码库 RAG：从相似代码中取证</h3>
+          <p><span class="label confirmed">公开确认</span> Qodo 表示其以<strong>语言特定静态分析</strong>分块，使用代码 embedding 建立语义数据库；针对 PR 上下文生成自然语言检索 query，完成初次语义召回、重排及后处理。后处理会按语言过滤、去掉 PR 已含的重复片段，并从不同组件取多样样例。</p>
+          <p>这种 RAG 特别擅长找出：新实现是否偏离仓库惯例、是否遗漏横切逻辑，或是否与同类 API/schema 的既有行为冲突。</p>
+
+          <h3>2. Agentic exploration：检索后还要验证</h3>
+          <p><span class="label confirmed">公开确认</span> 官方描述的 context agent 在隔离工作区中只读工作，使用目录浏览、正则搜索、文件匹配、按行读取、历史 PR 查询和外部连接器来建立 change walkthrough。引用会先回到真实仓库验证，再交给 finding agent。</p>
+          <p>这并不等于“一次性读取全仓库”。准确的理解是：系统宣称具备全仓库范围的<strong>可检索性</strong>，但实际输入模型的是经预算控制的、少量且经验证的证据。</p>
+
+          <h3>3. 专项审查与 Judge</h3>
+          <p><span class="label confirmed">官方确认</span> Correctness、Standards/Compliance、Architecture、Risk 等专职 Agent 并行检查不同风险维度；Judge 再做合并、去重和低置信度过滤。跨文件发现并非单个 diff 算法的结果，而是检索、专项推理和裁决共同产生的结果。</p>
+
+          <h3>4. 历史与组织记忆</h3>
+          <p><span class="label confirmed">官方确认</span> 已合并 PR 的 diff、评论、讨论与采纳/忽略信号会用于调节新 finding 的优先级：过去被修复的同类问题更值得提示，长期被忽略的建议应当降噪。实现中的相似度、规则挖掘和排序公式未公开。</p>
+        </section>
+
+        <section id="diff">
+          <div class="eyebrow">02 / Diff across files</div>
+          <h2>跨文件 diff：两种层次，两个边界</h2>
+          <h3>层次 A：已修改文件之间的联合推理</h3>
+          <p><span class="label confirmed">开源代码可验证</span> PR-Agent 会将多个文件的 patch 按文件标识编排到模型输入；在 token 预算允许时，模型能够共同看到 API、实现、测试、配置或前端消费者的变更。因此它可发现“修改集合内部”的接口不一致。</p>
+          <div class="pipeline" aria-label="多文件diff流程示意"><pre><span class="step">backend/user.ts</span>       修改 status 的语义
+<span class="step">frontend/profile.tsx</span>  仍按旧枚举值渲染
+<span class="step">openapi.yaml</span>           未更新契约
+<span class="step">user.test.ts</span>          仅覆盖旧分支
+
+<span class="hint">多个 patch 同时进入上下文</span>  →  <span class="step">LLM 判断是否存在不一致</span></pre></div>
+          <h3>层次 B：diff 外文件的任务定向检索</h3>
+          <p><span class="label confirmed">商业版公开确认</span> Qodo 文档明确表示它分析“full repository, not just the changed lines”，并可引用 diff 之外的文件。商业版 RAG 会把变更作为 query 起点，寻找相关实现、模式、文档、历史变更和关联仓库资料。</p>
+          <div class="quote">“A diff is a lossy description of a software change.”</div>
+          <h3>大 PR 的现实限制</h3>
+          <p><span class="label limit">限制</span> 开源 PR-Agent 在超出 token 预算后会将 patch 拆组、多次调用，过大的 patch 可能裁剪或只保留文件名。单个分组内的接口关系较容易被模型理解；跨分组的调用链或契约关系没有公开可验证的全局归并机制，因此是跨文件漏报的高风险点。</p>
+        </section>
+
+        <section id="impact">
+          <div class="eyebrow">03 / Change impact</div>
+          <h2>修改点怎样影响未修改点</h2>
+          <p>Qodo 的公开机制更像是“<strong>寻找影响证据，再做语义判断</strong>”，而不是预先计算所有受影响文件的完备集合。它主要通过两条互补路径工作。</p>
+
+          <h3>路径一：语义与模式路径</h3>
+          <div class="pipeline" aria-label="仓库级语义检索流程"><pre><span class="step">变更接口 / 行为 / 数据模型</span>
+        ↓
+<span class="hint">检索相似实现、同类 API、测试、规范、历史修复</span>
+        ↓
+<span class="step">判断未修改代码是否仍依赖旧语义或违反既有模式</span></pre></div>
+          <p>这适合发现：参数默认值或返回值变化但调用方仍假设旧行为；新路径遗漏鉴权、重试、日志或错误处理；当前改动重新引入历史 PR 修复过的问题；新实现与组织中相同组件的模式不一致。</p>
+
+          <h3>路径二：关系证据与跨仓库契约</h3>
+          <p><span class="label confirmed">官方确认</span> 对跨仓库关系，Qodo 公开列举了依赖清单、lockfile、生产 import、submodule、ownership 文件、CI/基础设施引用，以及 OpenAPI/Protocol Buffers 契约等证据来源。</p>
+          <div class="pipeline" aria-label="跨仓库影响验证流程"><pre><span class="step">源仓库 diff</span>
+        ↓
+<span class="hint">import / manifest / contract / CI 识别候选消费者</span>
+        ↓
+<span class="warn">确定性规则过滤错误关联</span>
+        ↓
+<span class="step">直接分析两端仓库并验证关系</span>
+        ↓
+<span class="step">breaking-change agent 判断消费者假设是否冲突</span></pre></div>
+          <p>一个典型问题是：服务删除或修改 API 字段，源仓库代码本身通过测试，但未修改的消费者仍解构旧字段。公开资料支持 Qodo 检查此类数据模型/API 契约破坏；但未披露它究竟使用调用图、类型关系、文本搜索还是模型推理的组合。</p>
+
+          <dl class="evidence">
+            <div class="evidence-row"><dt>强证据</dt><dd>同文件函数/类上下文；明确注入的规范文件；多个 diff 文件在同一上下文内的不一致。</dd></div>
+            <div class="evidence-row"><dt>中等证据</dt><dd>经 RAG 召回的调用方、消费者、配置和测试的语义影响；跨仓库 API/数据模型契约破坏。</dd></div>
+            <div class="evidence-row"><dt>弱或未知</dt><dd>所有受影响文件的完备枚举；精确数据流/污点/别名分析；动态加载、反射和隐性运行时依赖。</dd></div>
+          </dl>
+        </section>
+
+        <section id="boundary">
+          <div class="eyebrow">04 / Evidence boundary</div>
+          <h2>该相信什么，不该替它补什么</h2>
+          <div class="matrix-wrap">
+            <table>
+              <thead><tr><th>能力表述</th><th>证据强度</th><th>最严谨的解释</th></tr></thead>
+              <tbody>
+                <tr><td>读取 diff 外代码</td><td><span class="label confirmed">强</span></td><td>商业文档明确称可基于完整仓库推理；不代表每个未修改文件都会读取。</td></tr>
+                <tr><td>静态分析辅助 RAG</td><td><span class="label confirmed">强</span></td><td>公开确认 language-specific static analysis 用于代码分块。</td></tr>
+                <tr><td>发现调用方/消费者影响</td><td><span class="label inferred">中</span></td><td>关系证据、契约和 Agent 推理支持这一结果；具体符号解析算法未公开。</td></tr>
+                <tr><td>跨仓库破坏性变更</td><td><span class="label confirmed">中强</span></td><td>官方说明候选关系经确定性过滤及双端直接验证。</td></tr>
+                <tr><td>全仓调用图与精确切片</td><td><span class="label limit">无证据</span></td><td>不可将“分析 dependencies and logic”替换成“拥有完备静态影响分析”。</td></tr>
+                <tr><td>大 PR 全局依赖归并</td><td><span class="label limit">无证据</span></td><td>开源分组策略存在跨组关系丢失风险；商业版的补偿策略未公开。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout"><strong>关键区分：</strong>“能检索到相关文件并提出合理评论”与“能证明列举了全部受影响文件”是两种完全不同的能力。公开资料充分支持前者，不足以证明后者。</div>
+        </section>
+
+        <section id="papers">
+          <div class="eyebrow">05 / Research evidence</div>
+          <h2>论文与评测：证明什么，不能证明什么</h2>
+          <h3>独立工业研究</h3>
+          <p><span class="label confirmed">独立论文</span> <a href="https://arxiv.org/abs/2412.18531">Automated Code Review In Practice</a> 研究的是一个基于开源 Qodo PR-Agent 的自动审查工具，而不是当前商业 Context Engine。研究分析 4,335 个 PR，其中 1,568 个接受自动 review；73.8% 的自动评论被 resolve，但平均 PR 关闭时间由 5 小时 52 分钟上升至 8 小时 20 分钟。</p>
+          <p>它支持“自动 review 在真实工程中有价值、但会引入噪声与协作成本”的结论；它<strong>没有</strong>提供跨文件影响分析的专门实验，也不能证明商业版具备何种静态分析能力。</p>
+          <h3>Qodo 自建 benchmark</h3>
+          <p><span class="label inferred">厂商评测</span> Qodo 的 benchmark 文章称使用 100 个 PR、580 个问题，并包含跨文件依赖和系统级审查目标。这证明跨文件 review 是其明确的工程目标；但数据构造、注入、LLM-as-a-judge、被测配置和结果解读均由 Qodo 主导，性能数字应作为厂商工程信号而非独立学术结论。</p>
+        </section>
+
+        <section id="sources">
+          <div class="eyebrow">Sources & method</div>
+          <h2>来源、证据标准与阅读方法</h2>
+          <p>本文优先采用官方文档、官方技术文章、开源仓库与学术论文。商业闭源实现没有被公开的部分均明确保留为“未知”，避免将产品表述误写成可验证的底层算法。</p>
+          <ol class="sources">
+            <li><a href="https://docs.qodo.ai/code-review">Qodo Code Review documentation</a> — 多 Agent、Judge、完整仓库上下文、跨仓库 review 的产品级披露。</li>
+            <li><a href="https://docs.qodo.ai/v1/features/qodo-aware-rag">Qodo Context Engine / RAG documentation</a> — Indexing、Retrieval、Reasoning、Generation 与多仓库 RAG 配置。</li>
+            <li><a href="https://www.qodo.ai/blog/custom-rag-pipeline-for-context-powered-code-reviews/">How Qodo Merge Uses RAG to Improve PR Code Reviews</a> — 静态分析分块、embedding、检索、重排和过滤细节。</li>
+            <li><a href="https://www.qodo.ai/blog/how-qodo-builds-the-wisdom-to-govern-the-context-engine/">How Qodo Builds the Wisdom to Govern: The Context Engine</a> — 受限工具集、代码探索、引用验证、跨仓库关系验证。</li>
+            <li><a href="https://github.com/qodo-ai/pr-agent">Qodo PR-Agent repository</a> — 开源 PR review 的范围、token-aware diff 处理与产品边界。</li>
+            <li><a href="https://github.com/qodo-ai/pr-agent/blob/main/docs/docs/core-abilities/dynamic_context.md">PR-Agent dynamic context documentation</a> — hunk 邻近上下文和函数/类边界扩展。</li>
+            <li><a href="https://www.qodo.ai/blog/qodo-2-2-code-review-that-learns-from-your-pr-history-context/">Qodo 2.2: PR history context</a> — 历史 PR、采纳信号和排序/降噪机制。</li>
+            <li><a href="https://arxiv.org/abs/2412.18531">Automated Code Review In Practice</a> — 基于开源 PR-Agent 的工业实践研究。</li>
+            <li><a href="https://www.qodo.ai/blog/how-we-built-a-real-world-benchmark-for-ai-code-review/">How Qodo built a real-world benchmark for AI code review</a> — 厂商 benchmark 的构造和边界。</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">QODO CHANGE INTELLIGENCE · 公开材料的证据型综述 · 未披露实现不作技术断言</footer>
+</div>
